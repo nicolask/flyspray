@@ -754,6 +754,11 @@ class Setup extends Flyspray
       $config[] = 'microsoft_secret = ""';
       $config[] = 'microsoft_id = ""';
       $config[] = 'microsoft_redirect = "YOURDOMAIN/index.php"';
+      $config[] = 'keycloak_id = ""';
+      $config[] = 'keycloak_secret = ""';
+      $config[] = 'keycloak_redirect = "YOURDOMAIN/index.php?do=oauth&provider=keycloak"';
+      $config[] = 'keycloak_issuer = ""';
+      $config[] = 'keycloak_token_auth = "basic" ; "basic" (Authorization header) or "post" (body params)';
 
       $config_text = $config_intro . implode( "\n", $config );
 

@@ -22,6 +22,13 @@ class KeycloakProvider extends AbstractProvider
 
     public $authorizationHeader = 'Bearer';
 
+    /**
+     * Client authentication method for the token endpoint.
+     * 'basic' → Authorization: Basic header (client_secret_basic, RFC 6749 §2.3.1)
+     * 'post'  → credentials in POST body  (client_secret_post)
+     */
+    public $tokenAuth = 'basic';
+
     /** @var array|null Validated ID token claims, set by validateIdToken() */
     private $idTokenClaims = null;
 
@@ -93,22 +100,34 @@ class KeycloakProvider extends AbstractProvider
         }
         setcookie('kc_oauth_state', '', time() - 3600, '/', '', false, true);
 
-        // --- Token exchange (no Guzzle, client_secret_post) ---
-        $postData = http_build_query([
-            'grant_type' => 'authorization_code',
-            'code' => $params['code'] ?? '',
-            'redirect_uri' => $this->redirectUri
-        ], '', '&');
-
-        $auth = base64_encode($this->clientId . ':' . $this->clientSecret);
+        // --- Token exchange (no Guzzle) ---
+        // Per RFC 6749 §2.3.1: when using Basic auth, client_id MUST NOT
+        // also appear in the request body.
+        if ($this->tokenAuth === 'post') {
+            $postData = http_build_query([
+                'grant_type'    => 'authorization_code',
+                'code'          => $params['code'] ?? '',
+                'redirect_uri'  => $this->redirectUri,
+                'client_id'     => $this->clientId,
+                'client_secret' => $this->clientSecret,
+            ], '', '&');
+            $extraHeader = '';
+        } else {
+            // 'basic' (default)
+            $postData = http_build_query([
+                'grant_type'   => 'authorization_code',
+                'code'         => $params['code'] ?? '',
+                'redirect_uri' => $this->redirectUri,
+            ], '', '&');
+            $extraHeader = 'Authorization: Basic '
+                . base64_encode($this->clientId . ':' . $this->clientSecret) . "\r\n";
+        }
 
         $opts = [
             'http' => [
-                'method' => 'POST',
-                'header' =>
-                    "Content-Type: application/x-www-form-urlencoded\r\n" .
-                    "Authorization: Basic $auth\r\n",
-                'content' => $postData,
+                'method'        => 'POST',
+                'header'        => "Content-Type: application/x-www-form-urlencoded\r\n" . $extraHeader,
+                'content'       => $postData,
                 'ignore_errors' => true,
             ]
         ];

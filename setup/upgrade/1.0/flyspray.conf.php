@@ -46,3 +46,8 @@ facebook_redirect = "YOURDOMAIN/index.php?do=oauth&provider=facebook"
 microsoft_secret = ""
 microsoft_id = ""
 microsoft_redirect = "YOURDOMAIN/index.php"
+keycloak_id = ""
+keycloak_secret = ""
+keycloak_redirect = "YOURDOMAIN/index.php?do=oauth&provider=keycloak"
+keycloak_issuer = ""
+keycloak_token_auth = "basic" ; "basic" (Authorization header) or "post" (body params)

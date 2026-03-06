@@ -123,6 +123,9 @@ $providers = array(
             'clientSecret' => $conf['oauth']['keycloak_secret'],
             'redirectUri'  => $conf['oauth']['keycloak_redirect'],
             'issuerUrl'    => rtrim($conf['oauth']['keycloak_issuer'], '/'),
+            'tokenAuth'    => isset($conf['oauth']['keycloak_token_auth'])
+                                ? $conf['oauth']['keycloak_token_auth']
+                                : 'basic',
         ));
     },
 );
