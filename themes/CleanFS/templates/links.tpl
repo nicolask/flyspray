@@ -2,12 +2,19 @@
 <label id="labelmenu1" for="menu1"></label>
 <div id="menu"><ul id="menu-list"><?php
 if ($user->isAnon()):
-	# 20150211 peterdd: pure css toggle using checked status, no js needed
-	?><li class="first">
-	<input type="checkbox" id="s_loginbox" />
-        <label for="s_loginbox" id="show_loginbox" accesskey="l"><?= eL('login') ?></label>
-        <div id="loginbox" class="popup"><?php $this->display('loginbox.tpl'); ?></div>
-	</li><?php
+	$force_provider = !empty($fs->prefs['force_login_provider']) ? $fs->prefs['force_login_provider'] : '';
+	if ($force_provider):
+		?><li class="first">
+		<a href="index.php?do=oauth&amp;provider=<?php echo Filters::noXSS($force_provider); ?>&amp;return_to=<?php echo base64_encode($_SERVER['REQUEST_URI']); ?>" accesskey="l"><?= eL('login') ?></a>
+		</li><?php
+	else:
+		# 20150211 peterdd: pure css toggle using checked status, no js needed
+		?><li class="first">
+		<input type="checkbox" id="s_loginbox" />
+		<label for="s_loginbox" id="show_loginbox" accesskey="l"><?= eL('login') ?></label>
+		<div id="loginbox" class="popup"><?php $this->display('loginbox.tpl'); ?></div>
+		</li><?php
+	endif;
 else: ?><li>
 		<a id="profilelink" <?php if($do == 'myprofile'): ?> class="active"<?php endif; ?> href="<?php echo Filters::noXSS(createURL('myprofile')); ?>" title="<?php echo Filters::noXSS(L('editmydetails')); ?> <?php echo Filters::noXSS($user->infos['real_name']); ?> (<?php echo Filters::noXSS($user->infos['user_name']); ?>)"><i class="fa fa-user fa-lg"></i></a>
 	</li><li>
