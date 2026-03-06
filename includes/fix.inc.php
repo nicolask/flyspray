@@ -15,9 +15,9 @@ ini_set('html_errors', 0);
 if(version_compare(PHP_VERSION, '7.2.0') >= 0) {
 	# temporary for php7.2+ (2017-11-30)
 	# not all parts of Flyspray and 3rd party libs like ADODB 5.20.9 not yet 'since-php7.2-deprecated'-ready
-	error_reporting(E_ALL & ~E_STRICT & ~E_DEPRECATED);
+	error_reporting(E_ALL & ~E_DEPRECATED);
 }else{
-	error_reporting(E_ALL & ~E_STRICT);
+	error_reporting(E_ALL);
 }
 // our default charset
 

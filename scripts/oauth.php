@@ -111,6 +111,20 @@ $providers = array(
             'redirectUri'  =>  $conf['oauth']['vkontakte_redirect'],
         ));
     },
+    'keycloak' => function() use ($conf) {
+        if (empty($conf['oauth']['keycloak_secret']) ||
+            empty($conf['oauth']['keycloak_id'])     ||
+            empty($conf['oauth']['keycloak_redirect'])||
+            empty($conf['oauth']['keycloak_issuer'])) {
+            throw new Exception('Config error make sure the keycloak_* variables are set.');
+        }
+        return new KeycloakProvider(array(
+            'clientId'     => $conf['oauth']['keycloak_id'],
+            'clientSecret' => $conf['oauth']['keycloak_secret'],
+            'redirectUri'  => $conf['oauth']['keycloak_redirect'],
+            'issuerUrl'    => rtrim($conf['oauth']['keycloak_issuer'], '/'),
+        ));
+    },
 );
 
 if (! isset($_SESSION['return_to'])) {
@@ -131,7 +145,8 @@ $obj = $providers[$provider]();
 
 if ( ! Get::has('code') && ! Post::has('username')) {
     // get authorization code
-    header('Location: '.$obj->getAuthorizationUrl());
+    $authorizationUrl = $obj->getAuthorizationUrl();
+    header('Location: '. $authorizationUrl);
     exit;
 }
 
@@ -143,12 +158,17 @@ if (isset($_SESSION['oauth_token'])) {
     try {
         $token = $obj->getAccessToken('authorization_code', array('code' => $_GET['code']));
     } catch (\League\OAuth2\Client\Exception\IDPException $e) {
-        throw new Exception($e->getMessage());
+        throw new Exception($e->getMessage(), $e->getCode(), $e);
     }
 }
 
 $user_details = $obj->getUserDetails($token);
 $uid          = $user_details->uid;
+
+// Keycloak: link existing Flyspray account by email on first SSO login
+if ($provider === 'keycloak' && $user_details->email) {
+    Flyspray::linkOauthByEmail($user_details->email, $uid, $provider);
+}
 
 if (Post::has('username')) {
     $username = Post::val('username');

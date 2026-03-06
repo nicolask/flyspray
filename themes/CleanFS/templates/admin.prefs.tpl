@@ -244,7 +244,8 @@ function ShowHidePassword(id) {
 			'github',
 			'google',
 			'facebook',
-			'microsoft'
+			'microsoft',
+			'keycloak',
 			/*, 'instagram', 'eventbrite', 'linkedin', 'vkontakte'*/
 		); //TODO try the commented out for FS 1.1
 		

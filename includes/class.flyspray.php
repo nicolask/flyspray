@@ -1003,6 +1003,21 @@ GROUP BY u.user_id';
         }
     }
 
+    /**
+     * Link an existing Flyspray account to an OAuth provider by matching email,
+     * but only if the account has no existing OAuth link (oauth_uid empty or '0').
+     */
+    public static function linkOauthByEmail($email, $uid, $provider)
+    {
+        global $db;
+        if (!$email) return;
+        $db->query(
+            "UPDATE {user_emails} SET oauth_uid = ?, oauth_provider = ?
+             WHERE email_address = ? AND (oauth_uid = '' OR oauth_uid = '0')",
+            array($uid, $provider, $email)
+        );
+    }
+
 	/**
 	 * Check if a LDAP user exists and binds
 	 * @param string $username
